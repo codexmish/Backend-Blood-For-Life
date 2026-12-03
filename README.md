@@ -2,12 +2,35 @@
 
 A REST API for a blood donation platform. People who need blood post a request, eligible donors with the same blood group find it and commit to donate, and every completed donation is recorded so donors, the public and admins can see the history.
 
-This repository is the **backend (v1)**. The frontend is built separately.
+This repository is the **backend**. v1 is complete and v2 is in progress. The frontend is built separately.
+
+---
+
+## What's New in v2 (in progress)
+
+v2 is about finding the right donor automatically, letting the requester and the donor talk safely inside the app, and staying fast under load.
+
+- **Smart matching** — choose district and upazila, or drop a pin on the map. PostGIS finds the nearest eligible donors with the same blood group.
+- **Request lifecycle** — `OPEN → DONORS_FOUND → FULFILLED / EXPIRED / CANCELLED`. A request closes by itself when its time runs out.
+- **Race-safe accept** — only as many donors as bags needed can accept, even when many accept at the same moment.
+- **Phone privacy** — phone numbers are shown only after a donor accepts. A donor can choose chat only and never share their number.
+- **Availability snooze** — "can't donate right now" for 3 days, a week or a month, then it turns back on by itself.
+- **Step-by-step alerts** — the nearest 10 donors first, then the next 20, then a wider radius. Sent through a BullMQ job queue by web push and email, with an adapter ready for any SMS gateway. Nobody gets the same alert twice.
+- **Reminders** — donors are told when they can donate again, 4 months after their last donation.
+- **Chat and live status** — a Socket.IO chat opens when a donor accepts, one conversation per request and donor. Messages are saved in Postgres, with typing indicator, read receipts, online status, unread count, quick replies ("I'm on my way", "I've reached the hospital") and location sharing. The requester sees live updates like "2 donors are on the way".
+- **Chat safety** — JWT check on socket connect, only the people in a request can join its chat, report / block, message rate and size limits, and the chat becomes read-only 7 days after the request closes. Offline users get a push notification for new messages.
+- **Share page** — a public page for each request to share on Facebook (`/r/[code]`). The phone number is hidden once the request is fulfilled.
+- **PWA support** — push subscription API for the installable web app.
+- **Redis caching** — share page, first page of open requests, district / upazila lists, stats, user profile, unread count and online status, with cache stampede protection. Response times before and after caching are measured with k6.
+- **Club mode** — blood club accounts with admins and members, donor import from CSV or Google Sheet, club dashboard, and PDF donation certificates with QR verification.
+- **Security updates** — refresh tokens can be revoked so logout really logs out, logout from all devices, and Redis-backed rate limiting.
+- **Tests** — Vitest + Supertest (accept concurrency, chat authorization), a Playwright end-to-end flow and k6 load tests.
 
 ---
 
 ## Table of Contents
 
+- [What's New in v2 (in progress)](#whats-new-in-v2-in-progress)
 - [Features (v1)](#features-v1)
 - [Tech Stack](#tech-stack)
 - [How It Works](#how-it-works)
